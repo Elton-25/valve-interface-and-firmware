@@ -8,21 +8,21 @@ O ESP32 e este aplicativo devem usar o mesmo broker e os mesmos topicos.
 
 import tkinter as tk
 from tkinter import messagebox, ttk
+import uuid
 
 import paho.mqtt.client as mqtt
 from paho.mqtt.enums import CallbackAPIVersion
 
-# Ajuste estes valores para a configuracao usada pelo ESP32.
-BROKER = "10.164.144.30"
+# Configuracao sincronizada com o firmware do ESP32 (rede UFSC / broker nuvem).
+BROKER = "broker.hivemq.com"
 PORT = 1883
-TOPIC_POSITION = "valvula/posicao"  # ESP32 publica um numero de 0 a 100
-TOPIC_COMMAND = "valvula/comando"   # Aplicativo publica um numero de 0 a 100
+TOPIC_POSITION = "ufsc/teg/valvula3vias/posicao"  # ESP32 publica um numero de 0 a 100
+TOPIC_COMMAND = "ufsc/teg/valvula3vias/comando"   # Aplicativo publica um numero de 0 a 100
 
 
 class ValveApp(tk.Tk):
     def __init__(self):
         super().__init__()
-
 
         self.title("Controle da valvula")
         self.geometry("530x430")
@@ -34,10 +34,13 @@ class ValveApp(tk.Tk):
         self.command = tk.StringVar()
         self.status = tk.StringVar(value="DESCONECTADO")
 
+        # Gera um client_id unico por sessao para evitar conflitos no broker publico.
+        unique_client_id = f"ufsc-teg-valve-ui-{uuid.uuid4().hex[:8]}"
+
         # callback_api_version evita avisos nas versoes atuais do paho-mqtt.
         self.mqtt_client = mqtt.Client(
             callback_api_version=CallbackAPIVersion.VERSION2,
-            client_id="valve-interface",
+            client_id=unique_client_id,
         )
         self.mqtt_client.on_connect = self._on_connect
         self.mqtt_client.on_disconnect = self._on_disconnect

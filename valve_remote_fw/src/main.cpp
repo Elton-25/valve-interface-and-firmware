@@ -7,17 +7,23 @@
 #include <WiFi.h>
 #include <PubSubClient.h>
 #include <Adafruit_MCP4725.h>
+#include "esp_wpa2.h"
+#include "secrets.h"
 
-// Preencha estes dados antes de gravar o firmware.
-constexpr char WIFI_SSID[] = "RedNote12";
-constexpr char WIFI_PASSWORD[] = "batcaverna";
-constexpr char MQTT_BROKER[] = "10.164.144.30";
+// Preencha suas credenciais do idUFSC antes de gravar o firmware.
+constexpr char WIFI_SSID[]    = "eduroam";
+constexpr char EAP_IDENTITY[] = "elton.ferraz@ufsc.br"; // Inclua o @ufsc.br
+constexpr char EAP_PASSWORD[] = "Gabrielt0n-ufsc";
+
+// Broker publico para contornar o isolamento de clientes da rede UFSC
+constexpr char MQTT_BROKER[] = "broker.hivemq.com";
 constexpr uint16_t MQTT_PORT = 1883;
-  
-constexpr char MQTT_CLIENT_ID[] = "3way-valve-esp32";
-constexpr char TOPIC_COMMAND[] = "valvula/comando";
-constexpr char TOPIC_POSITION[] = "valvula/posicao";
-constexpr char TOPIC_STATUS[] = "valvula/status";
+
+// Identificadores exclusivos para evitar colisoes no broker compartilhado
+constexpr char MQTT_CLIENT_ID[] = "ufsc-teg-3way-valve-esp32-01";
+constexpr char TOPIC_COMMAND[]  = "ufsc/teg/valvula3vias/comando";
+constexpr char TOPIC_POSITION[] = "ufsc/teg/valvula3vias/posicao";
+constexpr char TOPIC_STATUS[]   = "ufsc/teg/valvula3vias/status";
 
 constexpr int SDA_PIN = 22;
 constexpr int SCL_PIN = 21;
@@ -104,8 +110,17 @@ void connectWifi() {
   }
 
   lastWifiAttempt = now;
-  Serial.printf("Conectando ao Wi-Fi %s...\n", WIFI_SSID);
-  WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
+  Serial.printf("Conectando ao Wi-Fi %s (WPA2-Enterprise)...\n", WIFI_SSID);
+
+  WiFi.disconnect(true);
+  WiFi.mode(WIFI_STA);
+
+  esp_wifi_sta_wpa2_ent_set_identity((uint8_t *)EAP_IDENTITY, strlen(EAP_IDENTITY));
+  esp_wifi_sta_wpa2_ent_set_username((uint8_t *)EAP_IDENTITY, strlen(EAP_IDENTITY));
+  esp_wifi_sta_wpa2_ent_set_password((uint8_t *)EAP_PASSWORD, strlen(EAP_PASSWORD));
+  esp_wifi_sta_wpa2_ent_enable();
+
+  WiFi.begin(WIFI_SSID);
 }
 
 void connectMqtt() {
@@ -119,6 +134,8 @@ void connectMqtt() {
   }
 
   lastMqttAttempt = now;
+  Serial.print("Wi-Fi IP: ");
+  Serial.println(WiFi.localIP());
   Serial.printf("Conectando ao broker MQTT %s:%u...\n", MQTT_BROKER, MQTT_PORT);
 
   if (mqttClient.connect(MQTT_CLIENT_ID, TOPIC_STATUS, 1, true, "offline")) {
