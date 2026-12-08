@@ -13,7 +13,7 @@ import paho.mqtt.client as mqtt
 from paho.mqtt.enums import CallbackAPIVersion
 
 # Ajuste estes valores para a configuracao usada pelo ESP32.
-BROKER = "10.243.164.184"
+BROKER = "10.164.144.30"
 PORT = 1883
 TOPIC_POSITION = "valvula/posicao"  # ESP32 publica um numero de 0 a 100
 TOPIC_COMMAND = "valvula/comando"   # Aplicativo publica um numero de 0 a 100
@@ -22,6 +22,7 @@ TOPIC_COMMAND = "valvula/comando"   # Aplicativo publica um numero de 0 a 100
 class ValveApp(tk.Tk):
     def __init__(self):
         super().__init__()
+
 
         self.title("Controle da valvula")
         self.geometry("530x430")

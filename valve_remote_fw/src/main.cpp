@@ -9,11 +9,11 @@
 #include <Adafruit_MCP4725.h>
 
 // Preencha estes dados antes de gravar o firmware.
-constexpr char WIFI_SSID[] = "S25 FE";
+constexpr char WIFI_SSID[] = "RedNote12";
 constexpr char WIFI_PASSWORD[] = "batcaverna";
-constexpr char MQTT_BROKER[] = "10.243.164.184";
+constexpr char MQTT_BROKER[] = "10.164.144.30";
 constexpr uint16_t MQTT_PORT = 1883;
-
+  
 constexpr char MQTT_CLIENT_ID[] = "3way-valve-esp32";
 constexpr char TOPIC_COMMAND[] = "valvula/comando";
 constexpr char TOPIC_POSITION[] = "valvula/posicao";
